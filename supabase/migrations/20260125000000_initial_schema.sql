@@ -225,3 +225,13 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 CREATE TRIGGER on_profile_created_assign_character
   AFTER INSERT ON profiles
   FOR EACH ROW EXECUTE FUNCTION assign_initial_character();
+
+-- Function to atomically increment user points
+CREATE OR REPLACE FUNCTION public.increment_points(user_id_input UUID, points_to_add INTEGER)
+RETURNS VOID AS $$
+BEGIN
+  UPDATE profiles
+  SET total_points = total_points + points_to_add
+  WHERE user_id = user_id_input;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;

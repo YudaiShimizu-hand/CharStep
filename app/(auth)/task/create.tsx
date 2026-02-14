@@ -50,6 +50,7 @@ export default function TaskCreateScreen() {
   const [genre, setGenre] = useState<TaskGenre>('daily');
   const [repeatType, setRepeatType] = useState<RepeatType>('none');
   const [repeatDays, setRepeatDays] = useState<number[]>([]);
+  const [isEvolutionTask, setIsEvolutionTask] = useState(false);
 
   const handleCreate = async () => {
     if (!title.trim()) {
@@ -68,6 +69,7 @@ export default function TaskCreateScreen() {
       genre,
       repeat_type: repeatType,
       repeat_days: repeatType === 'weekly' ? repeatDays : undefined,
+      is_evolution_task: isEvolutionTask,
     });
 
     if (task) {
@@ -217,6 +219,48 @@ export default function TaskCreateScreen() {
           </View>
         )}
 
+        <View style={styles.section}>
+          <TouchableOpacity
+            style={[
+              styles.evolutionToggle,
+              {
+                backgroundColor: isEvolutionTask ? colors.secondary : colors.card,
+                borderColor: isEvolutionTask ? colors.secondary : colors.border,
+              },
+            ]}
+            onPress={() => setIsEvolutionTask(!isEvolutionTask)}
+          >
+            <FontAwesome
+              name="bolt"
+              size={20}
+              color={isEvolutionTask ? '#FFFFFF' : colors.tabIconDefault}
+            />
+            <View style={styles.evolutionTextContainer}>
+              <Text
+                style={[
+                  styles.evolutionLabel,
+                  { color: isEvolutionTask ? '#FFFFFF' : colors.text },
+                ]}
+              >
+                進化タスク
+              </Text>
+              <Text
+                style={[
+                  styles.evolutionHint,
+                  { color: isEvolutionTask ? '#FFFFFFCC' : colors.tabIconDefault },
+                ]}
+              >
+                達成するとキャラクターが進化（ポイント付与なし）
+              </Text>
+            </View>
+            <FontAwesome
+              name={isEvolutionTask ? 'check-circle' : 'circle-o'}
+              size={22}
+              color={isEvolutionTask ? '#FFFFFF' : colors.tabIconDefault}
+            />
+          </TouchableOpacity>
+        </View>
+
         <TouchableOpacity
           style={[styles.createButton, { backgroundColor: colors.tint }]}
           onPress={handleCreate}
@@ -303,6 +347,25 @@ const styles = StyleSheet.create({
   weekdayButtonText: {
     fontSize: 14,
     fontWeight: '500',
+  },
+  evolutionToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 12,
+  },
+  evolutionTextContainer: {
+    flex: 1,
+  },
+  evolutionLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  evolutionHint: {
+    fontSize: 12,
+    marginTop: 2,
   },
   createButton: {
     height: 50,

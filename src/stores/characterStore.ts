@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { supabase, isSupabaseConfigured } from '@/src/services/supabase';
+import { supabase } from '@/src/services/supabase';
 import { Character, CharacterLevel, UserCharacter } from '@/src/types';
+import { useAuthStore } from './authStore';
 
 interface UserCharacterWithDetails extends UserCharacter {
   character: Character;
@@ -22,6 +23,7 @@ interface CharacterActions {
   fetchUserCharacters: () => Promise<void>;
   addExpToCharacter: (userCharacterId: string, exp: number) => Promise<{ leveledUp: boolean; evolved: boolean }>;
   setMainCharacter: (userCharacterId: string) => Promise<void>;
+  checkEvolutionAndAcquire: () => Promise<{ acquired: boolean; newCharacter: Character | null }>;
   clearError: () => void;
 }
 
@@ -108,7 +110,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
 
   fetchCharacters: async () => {
     // Demo mode
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       set({
         characters: DEMO_CHARACTERS,
         characterLevels: DEMO_CHARACTER_LEVELS,
@@ -140,7 +142,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
 
   fetchUserCharacters: async () => {
     // Demo mode
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       set({
         characters: DEMO_CHARACTERS,
         characterLevels: DEMO_CHARACTER_LEVELS,
@@ -202,7 +204,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
 
   addExpToCharacter: async (userCharacterId: string, exp: number) => {
     // Demo mode
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       let newExp = demoUserCharacter.current_exp + exp;
       let newLevel = demoUserCharacter.current_level;
       let leveledUp = false;
@@ -311,7 +313,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
 
   setMainCharacter: async (userCharacterId: string) => {
     // Demo mode - only one character in demo, so nothing to do
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       return;
     }
 
@@ -339,6 +341,81 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
       throw error;
     } finally {
       set({ isLoading: false });
+    }
+  },
+
+  checkEvolutionAndAcquire: async () => {
+    const { mainCharacter, characters, userCharacters } = get();
+
+    // 進化条件: メインキャラがレベル10に到達している
+    if (!mainCharacter || mainCharacter.current_level < 10) {
+      return { acquired: false, newCharacter: null };
+    }
+
+    // 未所持のキャラクターを探す
+    const ownedCharacterIds = new Set(userCharacters.map(uc => uc.character_id));
+    const unownedCharacters = characters.filter(c => !ownedCharacterIds.has(c.id));
+
+    if (unownedCharacters.length === 0) {
+      return { acquired: false, newCharacter: null };
+    }
+
+    // ランダムに1体獲得
+    const newChar = unownedCharacters[Math.floor(Math.random() * unownedCharacters.length)];
+
+    // Demo mode
+    if (useAuthStore.getState().isDemoMode) {
+      const charLevels = DEMO_CHARACTER_LEVELS.filter(l => l.character_id === newChar.id);
+      const level1Data = charLevels.find(l => l.level === 1);
+      const level2Data = charLevels.find(l => l.level === 2) || null;
+
+      if (!level1Data) return { acquired: false, newCharacter: null };
+
+      const newUserChar: UserCharacterWithDetails = {
+        id: `demo-user-char-${Date.now()}`,
+        user_id: 'demo-user-id',
+        character_id: newChar.id,
+        current_level: 1,
+        current_exp: 0,
+        is_main: false,
+        is_evolved: false,
+        evolved_at: null,
+        obtained_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        character: newChar,
+        currentLevelData: level1Data,
+        nextLevelData: level2Data,
+      };
+
+      set({
+        userCharacters: [...get().userCharacters, newUserChar],
+      });
+
+      return { acquired: true, newCharacter: newChar };
+    }
+
+    // Supabase mode
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('User not authenticated');
+
+      const { error } = await supabase
+        .from('user_characters')
+        .insert({
+          user_id: user.id,
+          character_id: newChar.id,
+          is_main: false,
+        } as any);
+
+      if (error) throw error;
+
+      await get().fetchUserCharacters();
+
+      return { acquired: true, newCharacter: newChar };
+    } catch (error) {
+      set({ error: (error as Error).message });
+      return { acquired: false, newCharacter: null };
     }
   },
 

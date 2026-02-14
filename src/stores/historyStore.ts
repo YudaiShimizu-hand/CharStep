@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { supabase, isSupabaseConfigured } from '@/src/services/supabase';
+import { supabase } from '@/src/services/supabase';
 import { TaskHistory, Task } from '@/src/types';
+import { useAuthStore } from './authStore';
 
 interface HistoryWithTask extends TaskHistory {
   task: Pick<Task, 'title' | 'genre'> | null;
@@ -101,7 +102,7 @@ export const useHistoryStore = create<HistoryStore>((set) => ({
 
   fetchHistory: async (limit = 50) => {
     // Demo mode
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       set({ history: generateDemoHistory().slice(0, limit) });
       return;
     }
@@ -134,7 +135,7 @@ export const useHistoryStore = create<HistoryStore>((set) => ({
 
   fetchDailyStats: async (days = 30) => {
     // Demo mode
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       set({ dailyStats: generateDemoDailyStats(days) });
       return;
     }

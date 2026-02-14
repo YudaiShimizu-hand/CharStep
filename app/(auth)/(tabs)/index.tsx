@@ -5,20 +5,22 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-import { useAuthStore, useTaskStore } from '@/src/stores';
+import { useAuthStore, useTaskStore, useCharacterStore } from '@/src/stores';
 import { TaskItem } from '@/src/components';
 
 export default function HomeScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
   const { profile, fetchProfile } = useAuthStore();
-  const { todaysTasks, fetchTasks, completeTask, isLoading } = useTaskStore();
+  const { todaysTasks, tasks, fetchTasks, completeTask, isLoading } = useTaskStore();
+  const { mainCharacter, addExpToCharacter, checkEvolutionAndAcquire, fetchUserCharacters } = useCharacterStore();
 
   const [refreshing, setRefreshing] = useState(false);
   const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchTasks();
+    fetchUserCharacters();
   }, []);
 
   const onRefresh = async () => {
@@ -30,12 +32,47 @@ export default function HomeScreen() {
   const handleCompleteTask = async (taskId: string) => {
     setCompletingTaskId(taskId);
     try {
+      const task = tasks.find(t => t.id === taskId);
       const points = await completeTask(taskId);
-      Alert.alert(
-        'タスク完了！',
-        `+${points}ポイント獲得しました！`,
-        [{ text: 'OK' }]
-      );
+
+      // 進化タスクの場合はポイントなし、EXPも付与しない
+      // 代わりにキャラクター獲得判定を行う
+      if (task?.is_evolution_task) {
+        const { acquired, newCharacter } = await checkEvolutionAndAcquire();
+        if (acquired && newCharacter) {
+          Alert.alert(
+            '新キャラクター獲得！',
+            `${newCharacter.name}が仲間になった！`,
+            [{ text: 'やった！' }]
+          );
+        } else if (mainCharacter && mainCharacter.current_level < 10) {
+          Alert.alert(
+            '進化タスク達成！',
+            `キャラクターがレベル10になると新キャラを獲得できます（現在Lv.${mainCharacter.current_level}）`,
+            [{ text: 'OK' }]
+          );
+        } else {
+          Alert.alert(
+            '進化タスク達成！',
+            '獲得できるキャラクターがもうありません',
+            [{ text: 'OK' }]
+          );
+        }
+      } else {
+        // メインキャラクターにEXP付与
+        let expMessage = `+${points}ポイント獲得！`;
+        if (mainCharacter) {
+          const result = await addExpToCharacter(mainCharacter.id, points);
+          if (result.evolved) {
+            expMessage += `\n${mainCharacter.character.name}が進化した！`;
+          } else if (result.leveledUp) {
+            expMessage += `\n${mainCharacter.character.name}がレベルアップ！`;
+          } else {
+            expMessage += `\n${mainCharacter.character.name}にEXP +${points}`;
+          }
+        }
+        Alert.alert('タスク完了！', expMessage, [{ text: 'OK' }]);
+      }
       await fetchProfile();
     } catch (error) {
       Alert.alert('エラー', (error as Error).message);

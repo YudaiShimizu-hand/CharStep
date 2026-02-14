@@ -53,6 +53,7 @@ export default function TaskEditScreen() {
   const [genre, setGenre] = useState<TaskGenre>(task?.genre ?? 'daily');
   const [repeatType, setRepeatType] = useState<RepeatType>(task?.repeat_type ?? 'none');
   const [repeatDays, setRepeatDays] = useState<number[]>(task?.repeat_days ?? []);
+  const [isEvolutionTask, setIsEvolutionTask] = useState(task?.is_evolution_task ?? false);
 
   useEffect(() => {
     if (task) {
@@ -61,6 +62,7 @@ export default function TaskEditScreen() {
       setGenre(task.genre);
       setRepeatType(task.repeat_type);
       setRepeatDays(task.repeat_days ?? []);
+      setIsEvolutionTask(task.is_evolution_task);
     }
   }, [task]);
 
@@ -265,6 +267,48 @@ export default function TaskEditScreen() {
           </View>
         )}
 
+        <View style={styles.section}>
+          <TouchableOpacity
+            style={[
+              styles.evolutionToggle,
+              {
+                backgroundColor: isEvolutionTask ? colors.secondary : colors.card,
+                borderColor: isEvolutionTask ? colors.secondary : colors.border,
+              },
+            ]}
+            onPress={() => setIsEvolutionTask(!isEvolutionTask)}
+          >
+            <FontAwesome
+              name="bolt"
+              size={20}
+              color={isEvolutionTask ? '#FFFFFF' : colors.tabIconDefault}
+            />
+            <View style={styles.evolutionTextContainer}>
+              <Text
+                style={[
+                  styles.evolutionLabel,
+                  { color: isEvolutionTask ? '#FFFFFF' : colors.text },
+                ]}
+              >
+                進化タスク
+              </Text>
+              <Text
+                style={[
+                  styles.evolutionHint,
+                  { color: isEvolutionTask ? '#FFFFFFCC' : colors.tabIconDefault },
+                ]}
+              >
+                達成するとキャラクターが進化（ポイント付与なし）
+              </Text>
+            </View>
+            <FontAwesome
+              name={isEvolutionTask ? 'check-circle' : 'circle-o'}
+              size={22}
+              color={isEvolutionTask ? '#FFFFFF' : colors.tabIconDefault}
+            />
+          </TouchableOpacity>
+        </View>
+
         <TouchableOpacity
           style={[styles.updateButton, { backgroundColor: colors.tint }]}
           onPress={handleUpdate}
@@ -369,6 +413,25 @@ const styles = StyleSheet.create({
   weekdayButtonText: {
     fontSize: 14,
     fontWeight: '500',
+  },
+  evolutionToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 12,
+  },
+  evolutionTextContainer: {
+    flex: 1,
+  },
+  evolutionLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  evolutionHint: {
+    fontSize: 12,
+    marginTop: 2,
   },
   updateButton: {
     height: 50,

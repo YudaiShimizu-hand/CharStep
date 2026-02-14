@@ -23,21 +23,21 @@ export default function RootLayout() {
     ...FontAwesome.font,
   });
 
-  const { enableDemoMode } = useAuthStore();
+  const { initialize, isInitialized } = useAuthStore();
   const router = useRouter();
   const segments = useSegments();
 
-  // 起動時にデモモードを有効化
+  // 起動時に匿名認証で初期化
   useEffect(() => {
-    enableDemoMode();
+    initialize();
   }, []);
 
-  // (auth)グループに自動遷移
+  // 初期化完了後にメイン画面に遷移
   useEffect(() => {
-    if (loaded && segments[0] !== '(auth)') {
+    if (loaded && isInitialized && segments[0] !== '(auth)') {
       router.replace('/(auth)/(tabs)');
     }
-  }, [loaded, segments]);
+  }, [loaded, isInitialized, segments]);
 
   useEffect(() => {
     if (error) throw error;

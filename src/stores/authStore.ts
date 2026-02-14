@@ -38,6 +38,7 @@ interface AuthState {
 
 interface AuthActions {
   initialize: () => Promise<void>;
+  signInAnonymously: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
   signUpWithEmail: (email: string, password: string, displayName?: string) => Promise<void>;
   signInWithApple: () => Promise<void>;
@@ -93,13 +94,18 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         return;
       }
 
+      // Check for existing session
       const { data: { session } } = await supabase.auth.getSession();
 
       if (session) {
         set({ user: session.user, session });
         await get().fetchProfile();
+      } else {
+        // No session - sign in anonymously
+        await get().signInAnonymously();
       }
 
+      // Listen for auth state changes
       supabase.auth.onAuthStateChange(async (event, session) => {
         set({ user: session?.user ?? null, session });
 
@@ -119,6 +125,27 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       });
     } finally {
       set({ isLoading: false, isInitialized: true });
+    }
+  },
+
+  signInAnonymously: async () => {
+    try {
+      set({ isLoading: true, error: null });
+
+      const { data, error } = await supabase.auth.signInAnonymously();
+
+      if (error) throw error;
+
+      if (data.session) {
+        set({ user: data.session.user, session: data.session });
+        await get().fetchProfile();
+      }
+    } catch (error) {
+      console.error('Anonymous sign-in failed:', error);
+      set({ error: (error as Error).message });
+      throw error;
+    } finally {
+      set({ isLoading: false });
     }
   },
 

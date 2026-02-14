@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { supabase, isSupabaseConfigured } from '@/src/services/supabase';
+import { supabase } from '@/src/services/supabase';
 import { Task, TaskGenre, RepeatType } from '@/src/types';
+import { useAuthStore } from './authStore';
 
 interface TaskWithTodayStatus extends Task {
   isCompletedToday: boolean;
@@ -147,7 +148,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
 
   fetchTasks: async () => {
     // Demo mode
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       set({ tasks: DEMO_TASKS, todaysTasks: DEMO_TASKS });
       return;
     }
@@ -201,7 +202,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
 
   createTask: async (input: CreateTaskInput) => {
     // Demo mode
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       const newTask: TaskWithTodayStatus = {
         id: `demo-task-${Date.now()}`,
         user_id: 'demo-user-id',
@@ -268,7 +269,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
 
   updateTask: async (id: string, updates: UpdateTaskInput) => {
     // Demo mode
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       const { tasks } = get();
       const updatedTasks = tasks.map(t =>
         t.id === id ? { ...t, ...updates, updated_at: new Date().toISOString() } : t
@@ -307,7 +308,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
 
   deleteTask: async (id: string) => {
     // Demo mode
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       const { tasks } = get();
       const updatedTasks = tasks.filter(t => t.id !== id);
       set({
@@ -338,7 +339,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
 
   completeTask: async (taskId: string) => {
     // Demo mode
-    if (!isSupabaseConfigured) {
+    if (useAuthStore.getState().isDemoMode) {
       const { tasks } = get();
       const task = tasks.find(t => t.id === taskId);
       if (!task) throw new Error('Task not found');
@@ -380,18 +381,14 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
 
       if (historyError) throw historyError;
 
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('total_points')
-        .eq('user_id', user.id)
-        .single();
+      // Atomically increment points via RPC
+      const { error: rpcError } = await supabase
+        .rpc('increment_points', {
+          user_id_input: user.id,
+          points_to_add: points,
+        });
 
-      if (profile) {
-        await supabase
-          .from('profiles')
-          .update({ total_points: ((profile as { total_points: number }).total_points ?? 0) + points } as any)
-          .eq('user_id', user.id);
-      }
+      if (rpcError) throw rpcError;
 
       if (task.repeat_type === 'none') {
         await supabase
