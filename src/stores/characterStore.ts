@@ -33,17 +33,8 @@ type CharacterStore = CharacterState & CharacterActions;
 const DEMO_CHARACTERS: Character[] = [
   {
     id: 'demo-char-1',
-    name: 'ひよこ',
-    description: '小さくてかわいいひよこ。努力次第で立派なニワトリに成長します。',
-    rarity: 1,
-    element: null,
-    is_initial: true,
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: 'demo-char-2',
-    name: 'たまご',
-    description: '何が生まれるかはお楽しみ。温めて育てよう。',
+    name: 'ヒヨコ',
+    description: '元気いっぱいの小さなヒヨコ。毎日の積み上げで大きく成長するよ！',
     rarity: 1,
     element: null,
     is_initial: true,
@@ -53,26 +44,16 @@ const DEMO_CHARACTERS: Character[] = [
 
 const now = new Date().toISOString();
 const DEMO_CHARACTER_LEVELS: CharacterLevel[] = [
-  { id: 'level-1-1', character_id: 'demo-char-1', level: 1, required_exp: 0, image_url: '', is_evolved: false, created_at: now },
-  { id: 'level-1-2', character_id: 'demo-char-1', level: 2, required_exp: 10, image_url: '', is_evolved: false, created_at: now },
-  { id: 'level-1-3', character_id: 'demo-char-1', level: 3, required_exp: 25, image_url: '', is_evolved: false, created_at: now },
-  { id: 'level-1-4', character_id: 'demo-char-1', level: 4, required_exp: 50, image_url: '', is_evolved: false, created_at: now },
-  { id: 'level-1-5', character_id: 'demo-char-1', level: 5, required_exp: 100, image_url: '', is_evolved: false, created_at: now },
-  { id: 'level-1-6', character_id: 'demo-char-1', level: 6, required_exp: 200, image_url: '', is_evolved: true, created_at: now },
-  { id: 'level-1-7', character_id: 'demo-char-1', level: 7, required_exp: 350, image_url: '', is_evolved: true, created_at: now },
-  { id: 'level-1-8', character_id: 'demo-char-1', level: 8, required_exp: 550, image_url: '', is_evolved: true, created_at: now },
-  { id: 'level-1-9', character_id: 'demo-char-1', level: 9, required_exp: 800, image_url: '', is_evolved: true, created_at: now },
-  { id: 'level-1-10', character_id: 'demo-char-1', level: 10, required_exp: 1100, image_url: '', is_evolved: true, created_at: now },
-  { id: 'level-2-1', character_id: 'demo-char-2', level: 1, required_exp: 0, image_url: '', is_evolved: false, created_at: now },
-  { id: 'level-2-2', character_id: 'demo-char-2', level: 2, required_exp: 10, image_url: '', is_evolved: false, created_at: now },
-  { id: 'level-2-3', character_id: 'demo-char-2', level: 3, required_exp: 25, image_url: '', is_evolved: false, created_at: now },
-  { id: 'level-2-4', character_id: 'demo-char-2', level: 4, required_exp: 50, image_url: '', is_evolved: false, created_at: now },
-  { id: 'level-2-5', character_id: 'demo-char-2', level: 5, required_exp: 100, image_url: '', is_evolved: false, created_at: now },
-  { id: 'level-2-6', character_id: 'demo-char-2', level: 6, required_exp: 200, image_url: '', is_evolved: true, created_at: now },
-  { id: 'level-2-7', character_id: 'demo-char-2', level: 7, required_exp: 350, image_url: '', is_evolved: true, created_at: now },
-  { id: 'level-2-8', character_id: 'demo-char-2', level: 8, required_exp: 550, image_url: '', is_evolved: true, created_at: now },
-  { id: 'level-2-9', character_id: 'demo-char-2', level: 9, required_exp: 800, image_url: '', is_evolved: true, created_at: now },
-  { id: 'level-2-10', character_id: 'demo-char-2', level: 10, required_exp: 1100, image_url: '', is_evolved: true, created_at: now },
+  { id: 'level-1-1', character_id: 'demo-char-1', level: 1, required_exp: 0, image_url: 'birds/01', is_evolved: false, created_at: now },
+  { id: 'level-1-2', character_id: 'demo-char-1', level: 2, required_exp: 10, image_url: 'birds/02', is_evolved: false, created_at: now },
+  { id: 'level-1-3', character_id: 'demo-char-1', level: 3, required_exp: 25, image_url: 'birds/03', is_evolved: false, created_at: now },
+  { id: 'level-1-4', character_id: 'demo-char-1', level: 4, required_exp: 50, image_url: 'birds/04', is_evolved: false, created_at: now },
+  { id: 'level-1-5', character_id: 'demo-char-1', level: 5, required_exp: 100, image_url: 'birds/05', is_evolved: false, created_at: now },
+  { id: 'level-1-6', character_id: 'demo-char-1', level: 6, required_exp: 200, image_url: 'birds/06', is_evolved: true, created_at: now },
+  { id: 'level-1-7', character_id: 'demo-char-1', level: 7, required_exp: 350, image_url: 'birds/07', is_evolved: true, created_at: now },
+  { id: 'level-1-8', character_id: 'demo-char-1', level: 8, required_exp: 550, image_url: 'birds/08', is_evolved: true, created_at: now },
+  { id: 'level-1-9', character_id: 'demo-char-1', level: 9, required_exp: 800, image_url: 'birds/09', is_evolved: true, created_at: now },
+  { id: 'level-1-10', character_id: 'demo-char-1', level: 10, required_exp: 1100, image_url: 'birds/10', is_evolved: true, created_at: now },
 ];
 
 const createDemoUserCharacter = (): UserCharacterWithDetails => {
@@ -163,7 +144,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
         await get().fetchCharacters();
       }
 
-      const { data: userChars, error } = await supabase
+      let { data: userChars, error } = await supabase
         .from('user_characters')
         .select('*')
         .eq('user_id', user.id)
@@ -174,6 +155,29 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
 
       const currentCharacters = get().characters;
       const currentLevels = get().characterLevels;
+
+      // Recovery: assign initial character if user has none
+      if ((!userChars || userChars.length === 0) && currentCharacters.length > 0) {
+        const initialChar = currentCharacters.find(c => c.is_initial);
+        if (initialChar) {
+          const { error: insertError } = await supabase
+            .from('user_characters')
+            .insert({
+              user_id: user.id,
+              character_id: initialChar.id,
+              is_main: true,
+            } as any);
+
+          if (!insertError) {
+            const { data: retryChars } = await supabase
+              .from('user_characters')
+              .select('*')
+              .eq('user_id', user.id)
+              .order('is_main', { ascending: false });
+            userChars = retryChars;
+          }
+        }
+      }
 
       const userCharactersWithDetails: UserCharacterWithDetails[] = ((userChars as UserCharacter[] | null) ?? []).map(uc => {
         const character = currentCharacters.find(c => c.id === uc.character_id)!;

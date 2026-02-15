@@ -6,6 +6,7 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useCharacterStore } from '@/src/stores';
+import CharacterImage from '@/src/components/CharacterImage';
 
 export default function CharacterScreen() {
   const colorScheme = useColorScheme();
@@ -68,7 +69,7 @@ export default function CharacterScreen() {
             <TouchableOpacity style={[styles.characterCard, { backgroundColor: colors.card }]}>
               <View style={styles.characterImageContainer}>
                 <View style={[styles.characterPlaceholder, { backgroundColor: colors.border }]}>
-                  <FontAwesome name="user" size={80} color={colors.tabIconDefault} />
+                  <CharacterImage imageUrl={mainCharacter.currentLevelData?.image_url} size={120} fallbackColor={colors.tabIconDefault} />
                   {mainCharacter.is_evolved && (
                     <View style={[styles.evolvedBadge, { backgroundColor: colors.tint }]}>
                       <FontAwesome name="star" size={12} color="#FFFFFF" />
@@ -146,7 +147,10 @@ export default function CharacterScreen() {
                 >
                   {owned ? (
                     <>
-                      <FontAwesome name="user" size={32} color={colors.text} />
+                      <CharacterImage imageUrl={(() => {
+                        const uc = userCharacters.find(u => u.character_id === char.id);
+                        return uc?.currentLevelData?.image_url;
+                      })()} size={48} fallbackColor={colors.text} />
                       <Text style={[styles.collectionName, { color: colors.text }]} numberOfLines={1}>
                         {char.name}
                       </Text>
@@ -170,7 +174,7 @@ export default function CharacterScreen() {
                     style={[styles.ownedItem, { backgroundColor: colors.card }]}
                   >
                     <View style={[styles.ownedAvatar, { backgroundColor: colors.border }]}>
-                      <FontAwesome name="user" size={24} color={colors.text} />
+                      <CharacterImage imageUrl={uc.currentLevelData?.image_url} size={40} fallbackColor={colors.text} />
                     </View>
                     <View style={styles.ownedInfo}>
                       <Text style={[styles.ownedName, { color: colors.text }]}>

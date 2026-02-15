@@ -14,6 +14,7 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { useCharacterStore } from '@/src/stores';
+import CharacterImage from '@/src/components/CharacterImage';
 
 export default function CharacterDetailScreen() {
   const colorScheme = useColorScheme();
@@ -80,7 +81,7 @@ export default function CharacterDetailScreen() {
         <View style={[styles.characterCard, { backgroundColor: colors.card }]}>
           <View style={styles.characterImageContainer}>
             <View style={[styles.characterPlaceholder, { backgroundColor: colors.border }]}>
-              <FontAwesome name="user" size={100} color={colors.tabIconDefault} />
+              <CharacterImage imageUrl={userCharacter.currentLevelData?.image_url} size={140} fallbackColor={colors.tabIconDefault} />
               {userCharacter.is_evolved && (
                 <View style={[styles.evolvedBadge, { backgroundColor: colors.tint }]}>
                   <FontAwesome name="star" size={16} color="#FFFFFF" />
