@@ -1,12 +1,12 @@
-import React, { useEffect } from 'react';
-import { StyleSheet, View, Text, SafeAreaView, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
-import { Link } from 'expo-router';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import { Link } from 'expo-router';
+import React, { useEffect } from 'react';
+import { RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-import { useCharacterStore } from '@/src/stores';
+import Colors from '@/constants/Colors';
 import CharacterImage from '@/src/components/CharacterImage';
+import { useCharacterStore } from '@/src/stores';
 
 export default function CharacterScreen() {
   const colorScheme = useColorScheme();
@@ -68,11 +68,11 @@ export default function CharacterScreen() {
           <Link href={`/(auth)/character/${mainCharacter.id}`} asChild>
             <TouchableOpacity style={[styles.characterCard, { backgroundColor: colors.card }]}>
               <View style={styles.characterImageContainer}>
-                <View style={[styles.characterPlaceholder, { backgroundColor: colors.border }]}>
+                <View style={[styles.characterPlaceholder, { backgroundColor: "#d2c979" }]}>
                   <CharacterImage imageUrl={mainCharacter.currentLevelData?.image_url} size={120} fallbackColor={colors.tabIconDefault} />
                   {mainCharacter.is_evolved && (
                     <View style={[styles.evolvedBadge, { backgroundColor: colors.tint }]}>
-                      <FontAwesome name="star" size={12} color="#FFFFFF" />
+                      <FontAwesome name="star" size={12} color="#fee509" />
                     </View>
                   )}
                 </View>

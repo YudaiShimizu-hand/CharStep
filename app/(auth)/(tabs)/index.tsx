@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, View, Text, FlatList, TouchableOpacity, SafeAreaView, RefreshControl, Alert } from 'react-native';
-import { Link } from 'expo-router';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
+import { Link } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { Alert, FlatList, RefreshControl, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-import { useAuthStore, useTaskStore, useCharacterStore } from '@/src/stores';
+import Colors from '@/constants/Colors';
 import { TaskItem } from '@/src/components';
+import LevelUpOverlay from '@/src/components/LevelUpOverlay';
+import { useAuthStore, useCharacterStore, useTaskStore } from '@/src/stores';
 
 export default function HomeScreen() {
   const colorScheme = useColorScheme();
@@ -17,6 +18,12 @@ export default function HomeScreen() {
 
   const [refreshing, setRefreshing] = useState(false);
   const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
+  const [levelUpInfo, setLevelUpInfo] = useState<{
+    visible: boolean;
+    characterImageUrl?: string;
+    newLevel: number;
+    isEvolution: boolean;
+  } | null>(null);
 
   useEffect(() => {
     fetchTasks();
@@ -60,18 +67,23 @@ export default function HomeScreen() {
         }
       } else {
         // メインキャラクターにEXP付与
-        let expMessage = `+${points}ポイント獲得！`;
         if (mainCharacter) {
           const result = await addExpToCharacter(mainCharacter.id, points);
-          if (result.evolved) {
-            expMessage += `\n${mainCharacter.character.name}が進化した！`;
-          } else if (result.leveledUp) {
-            expMessage += `\n${mainCharacter.character.name}がレベルアップ！`;
+          // addExp後のstoreから最新のmainCharacterを取得
+          const updatedCharacter = useCharacterStore.getState().mainCharacter;
+          if (result.evolved || result.leveledUp) {
+            setLevelUpInfo({
+              visible: true,
+              characterImageUrl: updatedCharacter?.currentLevelData?.image_url,
+              newLevel: updatedCharacter?.current_level ?? mainCharacter.current_level,
+              isEvolution: result.evolved,
+            });
           } else {
-            expMessage += `\n${mainCharacter.character.name}にEXP +${points}`;
+            Alert.alert('タスク完了！', `+${points}ポイント獲得！\n${mainCharacter.character.name}にEXP +${points}`, [{ text: 'OK' }]);
           }
+        } else {
+          Alert.alert('タスク完了！', `+${points}ポイント獲得！`, [{ text: 'OK' }]);
         }
-        Alert.alert('タスク完了！', expMessage, [{ text: 'OK' }]);
       }
       await fetchProfile();
     } catch (error) {
@@ -111,7 +123,7 @@ export default function HomeScreen() {
           </View>
           <Link href="/(auth)/task/create" asChild>
             <TouchableOpacity style={[styles.addButton, { backgroundColor: colors.tint }]}>
-              <FontAwesome name="plus" size={16} color="#FFFFFF" />
+              <FontAwesome name="plus" size={18} color="#FFFFFF" />
             </TouchableOpacity>
           </Link>
         </View>
@@ -165,6 +177,15 @@ export default function HomeScreen() {
           />
         )}
       </View>
+      {levelUpInfo && (
+        <LevelUpOverlay
+          visible={levelUpInfo.visible}
+          characterImageUrl={levelUpInfo.characterImageUrl}
+          newLevel={levelUpInfo.newLevel}
+          isEvolution={levelUpInfo.isEvolution}
+          onClose={() => setLevelUpInfo(null)}
+        />
+      )}
     </SafeAreaView>
   );
 }

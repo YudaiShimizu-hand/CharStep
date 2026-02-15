@@ -1,7 +1,7 @@
-import React from 'react';
-import { Image, View, StyleSheet } from 'react-native';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { getCharacterImage } from '@/src/constants/characterImages';
+import FontAwesome from '@expo/vector-icons/FontAwesome';
+import React from 'react';
+import { Image } from 'react-native';
 
 interface CharacterImageProps {
   imageUrl: string | undefined;
@@ -9,7 +9,7 @@ interface CharacterImageProps {
   fallbackColor?: string;
 }
 
-export default function CharacterImage({ imageUrl, size, fallbackColor = '#999' }: CharacterImageProps) {
+export default function CharacterImage({ imageUrl, size, fallbackColor = '#ee1818' }: CharacterImageProps) {
   const source = imageUrl ? getCharacterImage(imageUrl) : null;
 
   if (!source) {

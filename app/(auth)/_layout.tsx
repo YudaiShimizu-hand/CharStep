@@ -22,6 +22,7 @@ export default function AuthLayout() {
         name="character/[id]"
         options={{
           title: 'キャラクター詳細',
+          headerBackTitle: '一覧',
         }}
       />
     </Stack>
